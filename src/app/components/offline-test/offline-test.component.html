@@ -1,0 +1,135 @@
+<div class="offline-test-container">
+  <!-- Header -->
+  <div class="ot-header">
+    <div class="ot-title-row">
+      <span class="ot-icon">💾</span>
+      <h2 class="ot-title">Prueba de Persistencia Offline</h2>
+    </div>
+    <p class="ot-subtitle">
+      Los datos se almacenan directamente en el disco local del equipo, sin
+      conexión a internet.
+    </p>
+  </div>
+
+  <!-- Indicador de fuente de datos -->
+  <div class="data-source-badge">
+    <span class="badge-icon">📀</span>
+    <div class="badge-text">
+      <strong>Fuente: Disco Local</strong>
+      <small class="db-path">{{ dbPath || "elecciones-db.json" }}</small>
+    </div>
+    <span class="badge-status online">OFFLINE READY</span>
+  </div>
+
+  <!-- Formulario de entrada -->
+  <div class="ot-card">
+    <h3 class="card-title">Agregar Registro</h3>
+    <form [formGroup]="form" (ngSubmit)="guardar()" class="ot-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nombre">Nombre</label>
+          <input
+            id="nombre"
+            type="text"
+            formControlName="nombre"
+            class="form-control"
+            placeholder="Ej: Juan Pérez"
+            [class.is-invalid]="
+              form.get('nombre')?.invalid && form.get('nombre')?.touched
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="form.get('nombre')?.invalid && form.get('nombre')?.touched"
+          >
+            El nombre es requerido (mínimo 2 caracteres).
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fecha">Fecha</label>
+          <input
+            id="fecha"
+            type="date"
+            formControlName="fecha"
+            class="form-control"
+            [class.is-invalid]="
+              form.get('fecha')?.invalid && form.get('fecha')?.touched
+            "
+          />
+          <div
+            class="invalid-feedback"
+            *ngIf="form.get('fecha')?.invalid && form.get('fecha')?.touched"
+          >
+            La fecha es requerida.
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn-guardar"
+          [disabled]="form.invalid || guardando"
+        >
+          <span *ngIf="!guardando">💾 Guardar en Disco</span>
+          <span *ngIf="guardando">⏳ Guardando...</span>
+        </button>
+      </div>
+
+      <div class="mensaje-exito" *ngIf="mensajeExito">
+        {{ mensajeExito }}
+      </div>
+    </form>
+  </div>
+
+  <!-- Tabla de registros -->
+  <div class="ot-card">
+    <div class="card-title-row">
+      <h3 class="card-title">Registros Guardados</h3>
+      <span class="count-badge">{{ registros.length }} registro(s)</span>
+    </div>
+
+    <div *ngIf="registros.length === 0" class="empty-state">
+      <span class="empty-icon">📭</span>
+      <p>No hay registros aún. Agrega el primero usando el formulario.</p>
+    </div>
+
+    <div *ngIf="registros.length > 0" class="table-wrapper">
+      <table class="ot-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nombre</th>
+            <th>Fecha</th>
+            <th>Creado en</th>
+            <th>Fuente</th>
+            <th>Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let reg of registros; let i = index" class="table-row">
+            <td class="td-num">{{ i + 1 }}</td>
+            <td class="td-nombre">{{ reg.nombre }}</td>
+            <td class="td-fecha">{{ reg.fecha }}</td>
+            <td class="td-creado">
+              {{ reg.creadoEn | date: "dd/MM/yyyy HH:mm" }}
+            </td>
+            <td class="td-fuente">
+              <span class="local-badge">📀 Disco Local</span>
+            </td>
+            <td class="td-accion">
+              <button
+                class="btn-eliminar"
+                (click)="eliminar(reg.$loki)"
+                title="Eliminar registro"
+              >
+                🗑️
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
