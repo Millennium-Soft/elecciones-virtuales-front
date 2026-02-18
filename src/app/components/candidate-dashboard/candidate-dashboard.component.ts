@@ -1,0 +1,170 @@
+import { Component, OnInit } from '@angular/core';
+import { LocalDbService, Candidato } from '../../services/local-db.service';
+import { AuthService } from '../../services/auth.service';
+import { Router } from '@angular/router';
+import Swal from 'sweetalert2';
+
+@Component({
+  selector: 'app-candidate-dashboard',
+  templateUrl: './candidate-dashboard.component.html',
+  styleUrls: ['./candidate-dashboard.component.css'],
+})
+export class CandidateDashboardComponent implements OnInit {
+  candidatos: Candidato[] = [];
+
+  // Modelo del formulario
+  formCandidato = {
+    nombreCompleto: '',
+    cargo: '',
+    numeroLista: null as number | null,
+    foto: '',
+  };
+
+  imagePreview: string | null = null;
+
+  constructor(
+    private dbService: LocalDbService,
+    private authService: AuthService,
+    private router: Router,
+  ) {}
+
+  logout() {
+    this.authService.logout();
+    this.router.navigate(['/tarjeton']);
+  }
+
+  resetVotos() {
+    Swal.fire({
+      title: '¿Restablecer Votos?',
+      text: 'Se eliminarán todos los votos registrados hasta el momento. Esta acción no se puede deshacer.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#D91E1E',
+      confirmButtonText: 'Sí, borrar votos',
+      cancelButtonText: 'Cancelar',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.dbService.limpiarVotos();
+        Swal.fire('¡Listo!', 'Los votos han sido eliminados.', 'success');
+      }
+    });
+  }
+
+  resetTodo() {
+    Swal.fire({
+      title: '¿BORRAR TODO?',
+      text: 'Se eliminarán CANDIDATOS y VOTOS. El sistema quedará en blanco.',
+      icon: 'error',
+      showCancelButton: true,
+      confirmButtonColor: '#D91E1E',
+      confirmButtonText: 'Sí, borrar todo',
+      cancelButtonText: 'Cancelar',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.dbService.limpiarTodo();
+        Swal.fire(
+          'Reinicio Total',
+          'El sistema ha sido restablecido.',
+          'success',
+        );
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.dbService.getCandidatos$().subscribe((data) => {
+      this.candidatos = data;
+    });
+  }
+
+  toggleDarkMode() {
+    document.documentElement.classList.toggle('dark');
+  }
+
+  onFileSelected(event: any) {
+    const file = event.target.files[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        Swal.fire('Error', 'La imagen es demasiado grande (Máx 2MB)', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.imagePreview = reader.result as string;
+        this.formCandidato.foto = reader.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  registrarCandidato() {
+    if (
+      !this.formCandidato.nombreCompleto ||
+      !this.formCandidato.cargo ||
+      !this.formCandidato.numeroLista
+    ) {
+      Swal.fire(
+        'Atención',
+        'Por favor completa todos los campos requeridos',
+        'warning',
+      );
+      return;
+    }
+
+    // Verificar si el número de lista ya existe en ese cargo
+    const existe = this.candidatos.find(
+      (c) =>
+        c.cargo === this.formCandidato.cargo &&
+        c.numeroLista === this.formCandidato.numeroLista,
+    );
+    if (existe) {
+      Swal.fire(
+        'Error',
+        'El número de lista ya está asignado para este cargo',
+        'error',
+      );
+      return;
+    }
+
+    this.dbService.agregarCandidato({
+      nombreCompleto: this.formCandidato.nombreCompleto,
+      cargo: this.formCandidato.cargo,
+      numeroLista: this.formCandidato.numeroLista,
+      foto: this.formCandidato.foto,
+    });
+
+    Swal.fire('¡Éxito!', 'Candidato registrado correctamente', 'success');
+    this.resetForm();
+  }
+
+  resetForm() {
+    this.formCandidato = {
+      nombreCompleto: '',
+      cargo: '',
+      numeroLista: null,
+      foto: '',
+    };
+    this.imagePreview = null;
+  }
+
+  eliminarCandidato(candidato: Candidato) {
+    Swal.fire({
+      title: '¿Estás seguro?',
+      text: `Vas a eliminar a ${candidato.nombreCompleto}`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#D91E1E',
+      cancelButtonColor: '#64748b',
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        if (candidato.$loki) {
+          this.dbService.eliminarCandidato(candidato.$loki);
+          Swal.fire('Eliminado', 'El candidato ha sido removido.', 'success');
+        }
+      }
+    });
+  }
+}

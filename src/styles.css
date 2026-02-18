@@ -1,4 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* You can add global styles to this file, and also import other style files */
+
 @import url("https://fonts.cdnfonts.com/css/poppins");
 html {
   height: 100%;
@@ -32,7 +37,9 @@ select {
   background-clip: padding-box;
   border: 1px solid #989898;
   border-radius: 0.25rem;
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
 }
 
 input.form-control::placeholder {
@@ -78,7 +85,7 @@ h6 {
 /*BACKGROUND COLOR VERDER GENERAL*/
 
 .bg-usco-vt {
-  background-color: #192A40;
+  background-color: #192a40;
 }
 
 /*BACKGROUND COLORES PRINCIPALES - SUPERIOR E INFERIOR*/
@@ -128,7 +135,7 @@ h6 {
 /*BOTON GENERAL*/
 
 .btn-usco-vt {
-  background-color: #1C618C;
+  background-color: #1c618c;
   color: #ffffff;
 }
 
@@ -255,7 +262,7 @@ h6 {
 }
 
 .font-usco-vt {
-  color: #192A40;
+  color: #192a40;
 }
 
 .font-corhuila-p-as-3 {
@@ -364,12 +371,12 @@ legend.scheduler-border {
   --mdc-radio-unselected-hover-icon-color: #212121;
   --mdc-radio-unselected-icon-color: rgba(0, 0, 0, 0.54);
   --mdc-radio-unselected-pressed-icon-color: rgba(0, 0, 0, 0.54);
-  --mdc-radio-selected-focus-icon-color: #192A40;
-  --mdc-radio-selected-hover-icon-color: #192A40;
-  --mdc-radio-selected-icon-color: #192A40;
-  --mdc-radio-selected-pressed-icon-color: #192A40;
+  --mdc-radio-selected-focus-icon-color: #192a40;
+  --mdc-radio-selected-hover-icon-color: #192a40;
+  --mdc-radio-selected-icon-color: #192a40;
+  --mdc-radio-selected-pressed-icon-color: #192a40;
   --mat-mdc-radio-ripple-color: #000;
-  --mat-mdc-radio-checked-ripple-color: #192A40;
+  --mat-mdc-radio-checked-ripple-color: #192a40;
 }
 
 /*----------------------------------------*/
@@ -388,7 +395,7 @@ legend.scheduler-border {
 }
 
 .font-usco-vt {
-  color: #192A40;
+  color: #192a40;
   font-family: "Open Sans", Arial, Helvetica, sans-serif !important;
 }
 
@@ -400,7 +407,7 @@ legend.scheduler-border {
 .hr-usco-vt {
   content: "";
   height: 2px;
-  background: #192A40;
+  background: #192a40;
   margin: 0 auto;
   position: absolute;
   width: 20%;
@@ -413,8 +420,8 @@ legend.scheduler-border {
 #carnet-usco-rotulo-front {
   background-image: linear-gradient(
     to bottom,
-    #192A40 0,
-    #192A40 33%,
+    #192a40 0,
+    #192a40 33%,
     #dfd4a6 33%,
     #dfd4a6 35%,
     #ffffff 35%,
@@ -425,8 +432,8 @@ legend.scheduler-border {
 #carnet-usco-rotulo-back-mobile {
   background-image: linear-gradient(
     to bottom,
-    #192A40 0,
-    #192A40 33%,
+    #192a40 0,
+    #192a40 33%,
     #dfd4a6 33%,
     #dfd4a6 35%,
     #ffffff 35%,
@@ -437,8 +444,8 @@ legend.scheduler-border {
 #carnet-usco-rotulo-back {
   background-image: linear-gradient(
     to bottom,
-    #192A40 0,
-    #192A40 33%,
+    #192a40 0,
+    #192a40 33%,
     #dfd4a6 33%,
     #dfd4a6 35%,
     #ffffff 35%,
@@ -500,7 +507,9 @@ legend.scheduler-border {
 
 /* Focus */
 .file input:focus ~ .file-custom {
-  box-shadow: 0 0 0 0.075rem #fff, 0 0 0 0.2rem #0074d9;
+  box-shadow:
+    0 0 0 0.075rem #fff,
+    0 0 0 0.2rem #0074d9;
 }
 
 .mdc-text-field--filled:not(.mdc-text-field--disabled) {

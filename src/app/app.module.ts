@@ -21,12 +21,25 @@ import { es } from 'date-fns/locale';
 
 // Componentes locales
 import { OfflineTestComponent } from './components/offline-test/offline-test.component';
+import { CandidateDashboardComponent } from './components/candidate-dashboard/candidate-dashboard.component';
+import { ElectionStatsComponent } from './components/election-stats/election-stats.component';
+import { BallotDesignComponent } from './components/ballot-design/ballot-design.component';
+import { ElectionReportComponent } from './components/election-report/election-report.component';
+import { LoginComponent } from './components/login/login.component';
 
 // Registra el idioma español para Angular
 registerLocaleData(localeEs);
 
 @NgModule({
-  declarations: [AppComponent, OfflineTestComponent],
+  declarations: [
+    AppComponent,
+    OfflineTestComponent,
+    CandidateDashboardComponent,
+    ElectionStatsComponent,
+    BallotDesignComponent,
+    ElectionReportComponent,
+    LoginComponent,
+  ],
   imports: [
     BrowserModule,
     CommonModule,

@@ -1,0 +1,275 @@
+<div
+  class="bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 min-h-screen flex font-body"
+>
+  <!-- Sidebar -->
+  <aside
+    class="w-64 bg-slate-800 text-white flex-shrink-0 flex flex-col hidden lg:flex"
+  >
+    <div class="p-6 flex items-center gap-3">
+      <img
+        alt="Institutional Logo"
+        class="w-10 h-10 rounded-full bg-white p-0.5"
+        src="assets/img/escudo.png"
+      />
+      <span class="font-bold text-sm leading-tight uppercase"
+        >I.E. Jesús María <br />Aguirre Charry</span
+      >
+    </div>
+    <nav class="flex-1 px-4 mt-4">
+      <ul class="space-y-2">
+        <li>
+          <a
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors cursor-pointer"
+            routerLink="/dashboard"
+            routerLinkActive="bg-primary text-white"
+          >
+            <span class="material-icons-round text-xl">how_to_reg</span>
+            <span class="font-medium text-sm">Registro Candidatos</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary text-white transition-colors cursor-pointer"
+            routerLink="/estadisticas"
+            routerLinkActive="bg-primary text-white"
+          >
+            <span class="material-icons-round text-xl">bar_chart</span>
+            <span class="font-medium text-sm">Resultados en Vivo</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors cursor-pointer"
+            routerLink="/tarjeton"
+            routerLinkActive="bg-slate-700 text-white"
+          >
+            <span class="material-icons-round text-xl">dashboard</span>
+            <span class="font-medium text-sm">Vista Previa Tarjetón</span>
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors cursor-pointer"
+            routerLink="/reporte"
+            routerLinkActive="bg-slate-700 text-white"
+          >
+            <span class="material-icons-round text-xl">description</span>
+            <span class="font-medium text-sm">Reporte Oficial</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+    <div
+      class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4"
+    >
+      <div>
+        <h2 class="text-3xl font-extrabold tracking-tight font-display">
+          Panel de Estadísticas
+        </h2>
+        <p class="text-slate-500 dark:text-slate-400">
+          Resultados en tiempo real para Personería y Consejo Estudiantil
+        </p>
+      </div>
+      <div class="flex items-center gap-4">
+        <div
+          class="hidden md:flex items-center gap-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-3 py-1 rounded-full text-sm font-semibold"
+        >
+          <span class="relative flex h-2 w-2">
+            <span
+              class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"
+            ></span>
+            <span
+              class="relative inline-flex rounded-full h-2 w-2 bg-green-500"
+            ></span>
+          </span>
+          SISTEMA ACTIVO
+        </div>
+        <div
+          class="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700 px-3 py-1 rounded-lg"
+        >
+          <span class="material-icons text-base">update</span>
+          Actualizado: <span class="font-mono">Vivo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div
+        class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-2 bg-primary/10 rounded-lg">
+            <span class="material-icons text-primary text-xl">how_to_reg</span>
+          </div>
+          <span
+            class="text-xs font-bold text-slate-400 uppercase tracking-wider"
+            >Votos Totales</span
+          >
+        </div>
+        <div class="text-3xl font-bold">{{ stats.totalVotos }}</div>
+        <div class="text-sm text-slate-500 mt-1">
+          de {{ stats.censoElectoral }} estudiantes
+        </div>
+      </div>
+      <div
+        class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-2 bg-blue-100/50 dark:bg-blue-900/30 rounded-lg">
+            <span
+              class="material-icons text-blue-600 dark:text-blue-400 text-xl"
+              >pie_chart</span
+            >
+          </div>
+          <span
+            class="text-xs font-bold text-slate-400 uppercase tracking-wider"
+            >Participación</span
+          >
+        </div>
+        <div class="text-3xl font-bold">
+          {{ stats.participacion | number: "1.1-1" }}%
+        </div>
+        <div
+          class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-3 overflow-hidden"
+        >
+          <div
+            class="bg-blue-500 h-full"
+            [style.width.%]="stats.participacion"
+          ></div>
+        </div>
+      </div>
+      <div
+        class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-2 bg-amber-100/50 dark:bg-amber-900/30 rounded-lg">
+            <span
+              class="material-icons text-amber-600 dark:text-amber-400 text-xl"
+              >groups</span
+            >
+          </div>
+          <span
+            class="text-xs font-bold text-slate-400 uppercase tracking-wider"
+            >Censo Electoral</span
+          >
+        </div>
+        <div class="text-3xl font-bold">{{ stats.censoElectoral }}</div>
+        <div class="text-sm text-green-500 mt-1 font-medium">
+          Estudiantes Habilitados
+        </div>
+      </div>
+      <div
+        class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-2 bg-slate-100 dark:bg-slate-700 rounded-lg">
+            <span class="material-icons text-slate-500 text-xl">block</span>
+          </div>
+          <span
+            class="text-xs font-bold text-slate-400 uppercase tracking-wider"
+            >Votos en Blanco</span
+          >
+        </div>
+        <div class="text-3xl font-bold">{{ stats.blancos }}</div>
+        <div class="text-sm text-slate-500 mt-1">Personería</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div
+        class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
+      >
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-bold">Personería Estudiantil</h3>
+          <div
+            class="bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded text-xs font-bold uppercase"
+          >
+            Escrutinio En Vivo
+          </div>
+        </div>
+        <div class="h-64 relative">
+          <canvas id="personeriaChart"></canvas>
+        </div>
+        <div class="mt-8 space-y-4">
+          <div
+            *ngFor="let c of listadoPersoneria; let i = index"
+            class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold"
+              >
+                {{ c.numeroLista | number: "2.0-0" }}
+              </div>
+              <div>
+                <p class="font-bold text-sm">{{ c.nombreCompleto }}</p>
+                <p class="text-xs text-slate-500 uppercase">{{ c.cargo }}</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="font-bold">{{ c.votos }}</p>
+              <p class="text-xs text-primary font-bold">
+                {{ c.porcentaje | number: "1.1-1" }}%
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
+      >
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-bold">Participación General</h3>
+          <div
+            class="bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded text-xs font-bold uppercase"
+          >
+            Consolidado
+          </div>
+        </div>
+        <div class="h-64 relative flex items-center justify-center">
+          <canvas id="participationChart"></canvas>
+        </div>
+        <div class="mt-8 grid grid-cols-1 gap-4">
+          <div
+            class="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-700 text-center"
+          >
+            <p class="text-3xl font-black text-primary">
+              {{ stats.totalVotos }}
+            </p>
+            <p
+              class="text-xs font-bold text-slate-400 uppercase tracking-widest"
+            >
+              Votos Escrutados
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Botones Flotantes -->
+  <div class="fixed bottom-6 right-6 flex flex-col gap-3">
+    <button
+      class="w-12 h-12 rounded-full bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:scale-110 transition-transform cursor-pointer text-slate-400"
+      routerLink="/dashboard"
+      title="Administración"
+    >
+      <span class="material-icons-round">lock</span>
+    </button>
+    <button
+      class="w-12 h-12 rounded-full bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center hover:scale-110 transition-transform cursor-pointer"
+      (click)="toggleDarkMode()"
+    >
+      <span class="material-icons-round dark:hidden text-slate-600"
+        >dark_mode</span
+      >
+      <span class="material-icons-round hidden dark:block text-amber-400"
+        >light_mode</span
+      >
+    </button>
+  </div>
+</div>

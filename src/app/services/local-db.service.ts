@@ -4,12 +4,22 @@ import { BehaviorSubject, Observable } from 'rxjs';
 // Declaramos los tipos de Loki para TypeScript
 declare const require: any;
 
-export interface RegistroLocal {
+export interface Candidato {
   $loki?: number;
   id?: string;
-  nombre: string;
-  fecha: string;
+  nombreCompleto: string;
+  cargo: string;
+  numeroLista: number;
+  foto?: string; // Base64 o ruta local
   creadoEn: string;
+}
+
+export interface Voto {
+  $loki?: number;
+  id?: string;
+  candidatoId: string; // ID del candidato o 'blanco'
+  cargo: string;
+  fecha: string;
 }
 
 @Injectable({
@@ -17,8 +27,10 @@ export interface RegistroLocal {
 })
 export class LocalDbService {
   private db: any;
-  private coleccion: any;
-  private registros$ = new BehaviorSubject<RegistroLocal[]>([]);
+  private candidatosColeccion: any;
+  private votosColeccion: any;
+  private candidatos$ = new BehaviorSubject<Candidato[]>([]);
+  private votos$ = new BehaviorSubject<Voto[]>([]);
 
   /** Ruta del archivo de base de datos en el sistema de archivos */
   private dbPath: string;
@@ -35,7 +47,6 @@ export class LocalDbService {
   private resolveDbPath(): string {
     try {
       // Verificar si estamos en Electron
-      // Usamos (window as any).require para que Webpack no intente buildear estos módulos
       const electron = (window as any).require('electron');
       const { remote, app } = electron;
       const electronApp = app || (remote && remote.app);
@@ -63,82 +74,138 @@ export class LocalDbService {
         autoload: true,
         autoloadCallback: () => this.onDbLoaded(),
         autosave: true,
-        autosaveInterval: 2000, // Guardar cada 2 segundos
+        autosaveInterval: 5000,
       });
     } catch (e) {
       console.error('Error inicializando LokiJS:', e);
-      // Fallback simple si falla (por si acaso)
-      const Loki = (window as any).require('lokijs');
-      this.db = new Loki(this.dbPath);
-      this.onDbLoaded();
     }
   }
 
   /** Callback cuando la BD se carga desde disco */
   private onDbLoaded(): void {
-    // Obtener o crear la colección
-    this.coleccion = this.db.getCollection('registros');
-    if (!this.coleccion) {
-      this.coleccion = this.db.addCollection('registros', {
-        indices: ['id'],
+    // Colección de Candidatos
+    this.candidatosColeccion = this.db.getCollection('candidatos');
+    if (!this.candidatosColeccion) {
+      this.candidatosColeccion = this.db.addCollection('candidatos', {
+        indices: ['id', 'numeroLista'],
       });
     }
-    // Emitir los registros actuales
-    this.emitirRegistros();
+
+    // Colección de Votos
+    this.votosColeccion = this.db.getCollection('votos');
+    if (!this.votosColeccion) {
+      this.votosColeccion = this.db.addCollection('votos', {
+        indices: ['candidatoId', 'cargo'],
+      });
+    }
+
+    this.emitirCandidatos();
+    this.emitirVotos();
   }
 
-  /** Emite el estado actual de los registros */
-  private emitirRegistros(): void {
-    if (this.coleccion) {
-      const todos = this.coleccion.find() as RegistroLocal[];
-      this.registros$.next([...todos]);
+  /** Emite el estado actual de los candidatos */
+  private emitirCandidatos(): void {
+    if (this.candidatosColeccion) {
+      const todos = this.candidatosColeccion.find() as Candidato[];
+      this.candidatos$.next([...todos]);
+    }
+  }
+
+  /** Emite el estado actual de los votos */
+  private emitirVotos(): void {
+    if (this.votosColeccion) {
+      const todos = this.votosColeccion.find() as Voto[];
+      this.votos$.next([...todos]);
     }
   }
 
   /**
-   * Observable reactivo con todos los registros.
-   * Se actualiza automáticamente al agregar o eliminar.
+   * Observable reactivo con todos los candidatos.
    */
-  getRegistros$(): Observable<RegistroLocal[]> {
-    return this.registros$.asObservable();
+  getCandidatos$(): Observable<Candidato[]> {
+    return this.candidatos$.asObservable();
   }
 
   /**
-   * Agrega un nuevo registro a la base de datos local.
+   * Observable reactivo con todos los votos.
    */
-  agregarRegistro(nombre: string, fecha: string): void {
-    if (!this.coleccion) {
-      console.error('LocalDbService: La colección aún no está lista.');
+  getVotos$(): Observable<Voto[]> {
+    return this.votos$.asObservable();
+  }
+
+  /**
+   * Agrega un nuevo candidato.
+   */
+  agregarCandidato(candidato: Omit<Candidato, 'id' | 'creadoEn'>): void {
+    if (!this.candidatosColeccion) {
+      console.error('LocalDbService: La colección no está lista.');
       return;
     }
 
-    const nuevo: RegistroLocal = {
+    const nuevo: Candidato = {
+      ...candidato,
       id: this.generarId(),
-      nombre: nombre.trim(),
-      fecha,
       creadoEn: new Date().toISOString(),
     };
 
-    this.coleccion.insert(nuevo);
-    this.db.saveDatabase(); // Forzar guardado inmediato
-    this.emitirRegistros();
+    this.candidatosColeccion.insert(nuevo);
+    this.db.saveDatabase();
+    this.emitirCandidatos();
   }
 
   /**
-   * Elimina un registro por su $loki (id interno de LokiJS).
+   * Registra un voto.
    */
-  eliminarRegistro(lokiId: number): void {
-    if (!this.coleccion) return;
+  registrarVoto(cargo: string, candidatoId: string): void {
+    if (!this.votosColeccion) return;
 
-    const registro = this.coleccion.get(lokiId);
+    const nuevoVoto: Voto = {
+      id: this.generarId(),
+      candidatoId,
+      cargo,
+      fecha: new Date().toISOString(),
+    };
+
+    this.votosColeccion.insert(nuevoVoto);
+    this.db.saveDatabase();
+    this.emitirVotos();
+  }
+
+  /**
+   * Elimina un candidato.
+   */
+  eliminarCandidato(lokiId: number): void {
+    if (!this.candidatosColeccion) return;
+
+    const registro = this.candidatosColeccion.get(lokiId);
     if (registro) {
-      this.coleccion.remove(registro);
+      this.candidatosColeccion.remove(registro);
       this.db.saveDatabase();
-      this.emitirRegistros();
+      this.emitirCandidatos();
     }
   }
 
-  /** Retorna la ruta del archivo de base de datos (para mostrar en UI) */
+  /**
+   * Elimina todos los votos registrados.
+   */
+  limpiarVotos(): void {
+    if (!this.votosColeccion) return;
+    this.votosColeccion.clear();
+    this.db.saveDatabase();
+    this.emitirVotos();
+  }
+
+  /**
+   * Elimina todos los candidatos y sus votos.
+   */
+  limpiarTodo(): void {
+    if (this.votosColeccion) this.votosColeccion.clear();
+    if (this.candidatosColeccion) this.candidatosColeccion.clear();
+    this.db.saveDatabase();
+    this.emitirCandidatos();
+    this.emitirVotos();
+  }
+
   getDbPath(): string {
     return this.dbPath;
   }
