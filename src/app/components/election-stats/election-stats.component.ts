@@ -20,16 +20,19 @@ export class ElectionStatsComponent
   votos: Voto[] = [];
 
   personeriaChart: any;
+  contraloriaChart: any;
   participationChart: any;
 
   stats = {
     totalVotos: 0,
     participacion: 0,
-    blancos: 0,
-    censoElectoral: 1200, // Valor base para demo
+    blancosPersoneria: 0,
+    blancosContraloria: 0,
+    censoElectoral: 1200,
   };
 
   listadoPersoneria: any[] = [];
+  listadoContraloria: any[] = [];
 
   constructor(private dbService: LocalDbService) {
     Chart.register(...registerables);
@@ -44,8 +47,16 @@ export class ElectionStatsComponent
       this.votos = data;
       this.procesarDatos();
     });
+    const s3 = this.dbService.getConfig$().subscribe((cfg) => {
+      if (cfg) {
+        this.stats.censoElectoral = cfg.censoElectoral;
+        this.procesarDatos();
+      }
+    });
+
     this.subs.add(s1);
     this.subs.add(s2);
+    this.subs.add(s3);
   }
 
   ngOnDestroy(): void {
@@ -61,19 +72,29 @@ export class ElectionStatsComponent
   }
 
   procesarDatos() {
+    // Votos por cargo
     const votosPersoneria = this.votos.filter((v) => v.cargo === 'Personería');
+    const votosContraloria = this.votos.filter(
+      (v) => v.cargo === 'Contraloría',
+    );
+
+    // Stats generales (basadas en Personería como marcador de estudiante que ya votó)
     this.stats.totalVotos = votosPersoneria.length;
-    this.stats.blancos = votosPersoneria.filter(
+    this.stats.blancosPersoneria = votosPersoneria.filter(
       (v) => v.candidatoId === 'blanco',
     ).length;
-    this.stats.participacion =
-      (this.stats.totalVotos / this.stats.censoElectoral) * 100;
+    this.stats.blancosContraloria = votosContraloria.filter(
+      (v) => v.candidatoId === 'blanco',
+    ).length;
 
-    // Preparar listado para la UI
-    const candidatosPers = this.candidatos.filter(
-      (c) => c.cargo === 'Personería',
-    );
-    this.listadoPersoneria = candidatosPers
+    this.stats.participacion =
+      this.stats.censoElectoral > 0
+        ? (this.stats.totalVotos / this.stats.censoElectoral) * 100
+        : 0;
+
+    // Listado Personería
+    this.listadoPersoneria = this.candidatos
+      .filter((c) => c.cargo === 'Personería')
       .map((c) => {
         const count = votosPersoneria.filter(
           (v) => v.candidatoId === c.id,
@@ -89,37 +110,47 @@ export class ElectionStatsComponent
       })
       .sort((a, b) => b.votos - a.votos);
 
+    // Listado Contraloría
+    this.listadoContraloria = this.candidatos
+      .filter((c) => c.cargo === 'Contraloría')
+      .map((c) => {
+        const count = votosContraloria.filter(
+          (v) => v.candidatoId === c.id,
+        ).length;
+        return {
+          ...c,
+          votos: count,
+          porcentaje:
+            votosContraloria.length > 0
+              ? (count / votosContraloria.length) * 100
+              : 0,
+        };
+      })
+      .sort((a, b) => b.votos - a.votos);
+
     if (this.personeriaChart) {
       this.updateCharts();
     }
   }
 
   initCharts(): void {
-    const ctxBar = document.getElementById(
+    // Chart Personería
+    const ctxPersoneria = document.getElementById(
       'personeriaChart',
     ) as HTMLCanvasElement;
-    if (ctxBar) {
-      this.personeriaChart = new Chart(ctxBar, {
-        type: 'bar',
-        data: {
-          labels: [],
-          datasets: [
-            {
-              label: 'Votos',
-              data: [],
-              backgroundColor: ['#D91E1E', '#1C618C', '#FFD600', '#64748b'],
-              borderRadius: 8,
-            },
-          ],
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-        },
-      });
+    if (ctxPersoneria) {
+      this.personeriaChart = this.createBarChart(ctxPersoneria, '#D91E1E');
     }
 
+    // Chart Contraloría
+    const ctxContraloria = document.getElementById(
+      'contraloriaChart',
+    ) as HTMLCanvasElement;
+    if (ctxContraloria) {
+      this.contraloriaChart = this.createBarChart(ctxContraloria, '#00843D');
+    }
+
+    // Chart Participación
     const ctxDonut = document.getElementById(
       'participationChart',
     ) as HTMLCanvasElement;
@@ -131,7 +162,7 @@ export class ElectionStatsComponent
           datasets: [
             {
               data: [0, 100],
-              backgroundColor: ['#D91E1E', '#f1f5f9'],
+              backgroundColor: ['#1C618C', '#f1f5f9'],
               borderWidth: 0,
             },
           ],
@@ -148,27 +179,55 @@ export class ElectionStatsComponent
     this.updateCharts();
   }
 
+  private createBarChart(ctx: HTMLCanvasElement, color: string) {
+    return new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: [],
+        datasets: [
+          { label: 'Votos', data: [], backgroundColor: color, borderRadius: 8 },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+      },
+    });
+  }
+
   updateCharts() {
-    if (!this.personeriaChart) return;
+    // Update Personería
+    if (this.personeriaChart) {
+      const labels = this.listadoPersoneria.map(
+        (c) => c.nombreCompleto.split(' ')[0],
+      );
+      labels.push('Blanco');
+      const data = this.listadoPersoneria.map((c) => c.votos);
+      data.push(this.stats.blancosPersoneria);
+      this.personeriaChart.data.labels = labels;
+      this.personeriaChart.data.datasets[0].data = data;
+      this.personeriaChart.update();
+    }
 
-    // Update Personería Bar Chart
-    const labels = this.listadoPersoneria.map(
-      (c) => c.nombreCompleto.split(' ')[0],
-    );
-    labels.push('Blanco');
+    // Update Contraloría
+    if (this.contraloriaChart) {
+      const labels = this.listadoContraloria.map(
+        (c) => c.nombreCompleto.split(' ')[0],
+      );
+      labels.push('Blanco');
+      const data = this.listadoContraloria.map((c) => c.votos);
+      data.push(this.stats.blancosContraloria);
+      this.contraloriaChart.data.labels = labels;
+      this.contraloriaChart.data.datasets[0].data = data;
+      this.contraloriaChart.update();
+    }
 
-    const data = this.listadoPersoneria.map((c) => c.votos);
-    data.push(this.stats.blancos);
-
-    this.personeriaChart.data.labels = labels;
-    this.personeriaChart.data.datasets[0].data = data;
-    this.personeriaChart.update();
-
-    // Update Participation Donut
+    // Update Participation
     if (this.participationChart) {
       this.participationChart.data.datasets[0].data = [
         this.stats.totalVotos,
-        this.stats.censoElectoral - this.stats.totalVotos,
+        Math.max(0, this.stats.censoElectoral - this.stats.totalVotos),
       ];
       this.participationChart.update();
     }

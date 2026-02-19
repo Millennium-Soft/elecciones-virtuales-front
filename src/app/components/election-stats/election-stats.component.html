@@ -3,7 +3,7 @@
 >
   <!-- Sidebar -->
   <aside
-    class="w-64 bg-slate-800 text-white flex-shrink-0 flex flex-col hidden lg:flex"
+    class="w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col hidden lg:flex border-r border-slate-800"
   >
     <div class="p-6 flex items-center gap-3">
       <img
@@ -12,7 +12,7 @@
         src="assets/img/escudo.png"
       />
       <span class="font-bold text-sm leading-tight uppercase"
-        >I.E. Jesús María <br />Aguirre Charry</span
+        >Institución Educativa Jesús María <br />Aguirre Charry</span
       >
     </div>
     <nav class="flex-1 px-4 mt-4">
@@ -21,7 +21,7 @@
           <a
             class="flex items-center gap-3 px-4 py-3 rounded-lg text-slate-400 hover:bg-slate-700 hover:text-white transition-colors cursor-pointer"
             routerLink="/dashboard"
-            routerLinkActive="bg-primary text-white"
+            routerLinkActive="bg-inst-red text-white"
           >
             <span class="material-icons-round text-xl">how_to_reg</span>
             <span class="font-medium text-sm">Registro Candidatos</span>
@@ -29,9 +29,9 @@
         </li>
         <li>
           <a
-            class="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary text-white transition-colors cursor-pointer"
+            class="flex items-center gap-3 px-4 py-3 rounded-lg bg-inst-red text-white transition-colors cursor-pointer"
             routerLink="/estadisticas"
-            routerLinkActive="bg-primary text-white"
+            routerLinkActive="bg-inst-red text-white"
           >
             <span class="material-icons-round text-xl">bar_chart</span>
             <span class="font-medium text-sm">Resultados en Vivo</span>
@@ -75,14 +75,14 @@
       </div>
       <div class="flex items-center gap-4">
         <div
-          class="hidden md:flex items-center gap-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-3 py-1 rounded-full text-sm font-semibold"
+          class="hidden md:flex items-center gap-2 bg-inst-green/10 text-inst-green px-3 py-1 rounded-full text-xs font-bold"
         >
           <span class="relative flex h-2 w-2">
             <span
-              class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"
+              class="animate-ping absolute inline-flex h-full w-full rounded-full bg-inst-green opacity-75"
             ></span>
             <span
-              class="relative inline-flex rounded-full h-2 w-2 bg-green-500"
+              class="relative inline-flex rounded-full h-2 w-2 bg-inst-green"
             ></span>
           </span>
           SISTEMA ACTIVO
@@ -101,28 +101,40 @@
         class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
       >
         <div class="flex items-center justify-between mb-4">
-          <div class="p-2 bg-primary/10 rounded-lg">
-            <span class="material-icons text-primary text-xl">how_to_reg</span>
+          <div class="p-2 bg-inst-red/10 rounded-lg">
+            <span class="material-icons text-inst-red text-xl">how_to_reg</span>
           </div>
           <span
             class="text-xs font-bold text-slate-400 uppercase tracking-wider"
-            >Votos Totales</span
+            >Votos Personería</span
           >
         </div>
         <div class="text-3xl font-bold">{{ stats.totalVotos }}</div>
-        <div class="text-sm text-slate-500 mt-1">
-          de {{ stats.censoElectoral }} estudiantes
-        </div>
+        <div class="text-sm text-slate-500 mt-1">Escudados</div>
       </div>
       <div
         class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
       >
         <div class="flex items-center justify-between mb-4">
-          <div class="p-2 bg-blue-100/50 dark:bg-blue-900/30 rounded-lg">
-            <span
-              class="material-icons text-blue-600 dark:text-blue-400 text-xl"
-              >pie_chart</span
+          <div class="p-2 bg-inst-green/10 rounded-lg">
+            <span class="material-icons text-inst-green text-xl"
+              >verified_user</span
             >
+          </div>
+          <span
+            class="text-xs font-bold text-slate-400 uppercase tracking-wider"
+            >Votos Contraloría</span
+          >
+        </div>
+        <div class="text-3xl font-bold">{{ stats.totalVotos }}</div>
+        <div class="text-sm text-slate-500 mt-1">Sincronizados</div>
+      </div>
+      <div
+        class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div class="p-2 bg-inst-blue/10 rounded-lg">
+            <span class="material-icons text-inst-blue text-xl">pie_chart</span>
           </div>
           <span
             class="text-xs font-bold text-slate-400 uppercase tracking-wider"
@@ -136,7 +148,7 @@
           class="w-full bg-slate-100 dark:bg-slate-700 h-2 rounded-full mt-3 overflow-hidden"
         >
           <div
-            class="bg-blue-500 h-full"
+            class="bg-inst-blue h-full"
             [style.width.%]="stats.participacion"
           ></div>
         </div>
@@ -145,11 +157,8 @@
         class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
       >
         <div class="flex items-center justify-between mb-4">
-          <div class="p-2 bg-amber-100/50 dark:bg-amber-900/30 rounded-lg">
-            <span
-              class="material-icons text-amber-600 dark:text-amber-400 text-xl"
-              >groups</span
-            >
+          <div class="p-2 bg-inst-yellow/10 rounded-lg">
+            <span class="material-icons text-inst-yellow text-xl">groups</span>
           </div>
           <span
             class="text-xs font-bold text-slate-400 uppercase tracking-wider"
@@ -157,94 +166,177 @@
           >
         </div>
         <div class="text-3xl font-bold">{{ stats.censoElectoral }}</div>
-        <div class="text-sm text-green-500 mt-1 font-medium">
-          Estudiantes Habilitados
-        </div>
-      </div>
-      <div
-        class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
-      >
-        <div class="flex items-center justify-between mb-4">
-          <div class="p-2 bg-slate-100 dark:bg-slate-700 rounded-lg">
-            <span class="material-icons text-slate-500 text-xl">block</span>
-          </div>
-          <span
-            class="text-xs font-bold text-slate-400 uppercase tracking-wider"
-            >Votos en Blanco</span
-          >
-        </div>
-        <div class="text-3xl font-bold">{{ stats.blancos }}</div>
-        <div class="text-sm text-slate-500 mt-1">Personería</div>
+        <div class="text-sm text-inst-green mt-1 font-medium">Habilitados</div>
       </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Personería Chart -->
       <div
-        class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
+        class="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700"
       >
         <div class="flex justify-between items-center mb-6">
-          <h3 class="text-xl font-bold">Personería Estudiantil</h3>
+          <h3 class="text-xl font-black text-inst-red uppercase tracking-tight">
+            Personería Estudiantil
+          </h3>
           <div
-            class="bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded text-xs font-bold uppercase"
+            class="bg-inst-red/10 text-inst-red px-3 py-1 rounded text-[10px] font-black uppercase"
           >
-            Escrutinio En Vivo
+            Escrutinio 11°
           </div>
         </div>
         <div class="h-64 relative">
           <canvas id="personeriaChart"></canvas>
         </div>
-        <div class="mt-8 space-y-4">
+        <div class="mt-8 space-y-3">
           <div
             *ngFor="let c of listadoPersoneria; let i = index"
-            class="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700"
+            class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700"
           >
             <div class="flex items-center gap-3">
               <div
-                class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold"
+                class="w-10 h-10 rounded-full bg-inst-red flex items-center justify-center text-white font-black"
               >
                 {{ c.numeroLista | number: "2.0-0" }}
               </div>
               <div>
-                <p class="font-bold text-sm">{{ c.nombreCompleto }}</p>
-                <p class="text-xs text-slate-500 uppercase">{{ c.cargo }}</p>
+                <p class="font-black text-sm uppercase leading-none">
+                  {{ c.nombreCompleto }}
+                </p>
+                <p class="text-[10px] text-slate-500 font-bold uppercase mt-1">
+                  Lista {{ c.numeroLista }}
+                </p>
               </div>
             </div>
             <div class="text-right">
-              <p class="font-bold">{{ c.votos }}</p>
-              <p class="text-xs text-primary font-bold">
+              <p class="font-black text-lg">{{ c.votos }}</p>
+              <p class="text-[10px] text-inst-red font-black">
                 {{ c.porcentaje | number: "1.1-1" }}%
               </p>
+            </div>
+          </div>
+          <!-- Blanco Row Personeria -->
+          <div
+            class="flex items-center justify-between p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 opacity-80"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-slate-300 flex items-center justify-center text-white font-black"
+              >
+                B
+              </div>
+              <p class="font-bold text-sm uppercase">Voto en Blanco</p>
+            </div>
+            <div class="text-right">
+              <p class="font-bold text-lg">{{ stats.blancosPersoneria }}</p>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- Contraloría Chart -->
       <div
-        class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700"
+        class="bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700"
       >
         <div class="flex justify-between items-center mb-6">
-          <h3 class="text-xl font-bold">Participación General</h3>
-          <div
-            class="bg-slate-100 dark:bg-slate-700 px-3 py-1 rounded text-xs font-bold uppercase"
+          <h3
+            class="text-xl font-black text-inst-green uppercase tracking-tight"
           >
-            Consolidado
+            Contraloría Estudiantil
+          </h3>
+          <div
+            class="bg-inst-green/10 text-inst-green px-3 py-1 rounded text-[10px] font-black uppercase"
+          >
+            Escrutinio 10°
           </div>
         </div>
-        <div class="h-64 relative flex items-center justify-center">
-          <canvas id="participationChart"></canvas>
+        <div class="h-64 relative">
+          <canvas id="contraloriaChart"></canvas>
         </div>
-        <div class="mt-8 grid grid-cols-1 gap-4">
+        <div class="mt-8 space-y-3">
           <div
-            class="p-4 bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-700 text-center"
+            *ngFor="let c of listadoContraloria; let i = index"
+            class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-700"
           >
-            <p class="text-3xl font-black text-primary">
-              {{ stats.totalVotos }}
-            </p>
-            <p
-              class="text-xs font-bold text-slate-400 uppercase tracking-widest"
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-inst-green flex items-center justify-center text-white font-black"
+              >
+                {{ c.numeroLista | number: "2.0-0" }}
+              </div>
+              <div>
+                <p class="font-black text-sm uppercase leading-none">
+                  {{ c.nombreCompleto }}
+                </p>
+                <p class="text-[10px] text-slate-500 font-bold uppercase mt-1">
+                  Lista {{ c.numeroLista }}
+                </p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="font-black text-lg">{{ c.votos }}</p>
+              <p class="text-[10px] text-inst-green font-black">
+                {{ c.porcentaje | number: "1.1-1" }}%
+              </p>
+            </div>
+          </div>
+          <!-- Blanco Row Contraloria -->
+          <div
+            class="flex items-center justify-between p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 opacity-80"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-slate-300 flex items-center justify-center text-white font-black"
+              >
+                B
+              </div>
+              <p class="font-bold text-sm uppercase">Voto en Blanco</p>
+            </div>
+            <div class="text-right">
+              <p class="font-bold text-lg">{{ stats.blancosContraloria }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Participación Chart (Full width lower) -->
+      <div
+        class="lg:col-span-2 bg-white dark:bg-slate-800 p-8 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700"
+      >
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-black uppercase tracking-tight">
+            Consolidado de Participación
+          </h3>
+        </div>
+        <div class="flex flex-col md:flex-row items-center gap-12">
+          <div class="h-48 w-48 relative">
+            <canvas id="participationChart"></canvas>
+          </div>
+          <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+            <div
+              class="p-6 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-700"
             >
-              Votos Escrutados
-            </p>
+              <p
+                class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1"
+              >
+                Total Votantes
+              </p>
+              <p class="text-3xl font-black text-inst-blue">
+                {{ stats.totalVotos }}
+              </p>
+            </div>
+            <div
+              class="p-6 bg-slate-50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-700"
+            >
+              <p
+                class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1"
+              >
+                Participación %
+              </p>
+              <p class="text-3xl font-black text-inst-blue">
+                {{ stats.participacion | number: "1.1-1" }}%
+              </p>
+            </div>
           </div>
         </div>
       </div>

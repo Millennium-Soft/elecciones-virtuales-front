@@ -17,7 +17,7 @@
               >Sistema de Votación</span
             >
             <span class="text-xs text-slate-500 dark:text-slate-400 uppercase"
-              >I.E. Jesús María Aguirre Charry</span
+              >Institución Educativa Jesús María Aguirre Charry</span
             >
           </div>
         </div>
@@ -35,7 +35,7 @@
             (click)="toggleDarkMode()"
           >
             <span class="material-icons block dark:hidden">dark_mode</span>
-            <span class="material-icons hidden dark:block text-amber-400"
+            <span class="material-icons hidden dark:block text-inst-yellow"
               >light_mode</span
             >
           </button>
@@ -49,16 +49,14 @@
       class="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4"
     >
       <div>
-        <h1 class="text-3xl font-display font-bold mb-2">
-          Vista Previa del Tarjetón
-        </h1>
+        <h1 class="text-3xl font-display font-bold mb-2">Tarjetón</h1>
         <p class="text-slate-500 dark:text-slate-400 max-w-2xl">
-          Visualice cómo verán los estudiantes el tarjetón digital. Los datos se
-          actualizan automáticamente según el registro de candidatos.
+          Los datos se actualizan automáticamente según el registro de
+          candidatos.
         </p>
       </div>
       <div class="flex gap-3">
-        <button
+        <!--  <button
           class="flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
         >
           <span class="material-icons text-xl">print</span>
@@ -69,112 +67,120 @@
         >
           <span class="material-icons text-xl">publish</span>
           Publicar Elección
-        </button>
+        </button> -->
       </div>
     </div>
 
     <div class="space-y-16">
-      <!-- Sección Personería -->
-      <section>
-        <div class="flex items-center gap-4 mb-8">
+      <!-- Etapa 1: Personería -->
+      <section *ngIf="etapaActual === 'personeria'">
+        <div
+          class="flex items-center gap-4 mb-8 bg-inst-red/5 p-6 rounded-3xl border border-inst-red/10 relative overflow-hidden"
+        >
           <div
-            class="h-10 w-10 bg-primary flex items-center justify-center rounded-lg text-white"
-          >
-            <span class="material-icons text-xl uppercase"
-              >account_balance</span
-            >
-          </div>
+            class="absolute -right-8 -top-8 w-32 h-32 bg-inst-red/5 rounded-full blur-2xl"
+          ></div>
+          <div
+            class="h-14 w-14 bg-inst-red shadow-lg shadow-inst-red/30 flex items-center justify-center rounded-2xl text-white transform -rotate-3"
+          ></div>
           <div>
-            <h2 class="text-xl font-display font-bold uppercase tracking-tight">
+            <h2
+              class="text-2xl font-display font-black uppercase tracking-tight text-inst-red"
+            >
               Personería Estudiantil
             </h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
-              Seleccione un candidato para representar sus derechos.
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">
+              Paso 1 de 2: Seleccione su candidato a la Personería.
             </p>
           </div>
           <div
-            class="ml-auto bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 px-3 py-1 rounded-full text-xs font-bold border border-amber-200 dark:border-amber-800"
+            class="ml-auto bg-inst-red/10 text-inst-red px-4 py-1.5 rounded-full text-xs font-black border border-inst-red/20 flex items-center gap-2"
           >
-            {{ candidatosPersoneria.length > 0 ? "ACTIVO" : "SIN CANDIDATOS" }}
+            <span class="w-2 h-2 rounded-full bg-inst-red animate-pulse"></span>
+            {{
+              candidatosPersoneria.length > 0 ? "VOTACIÓN ABIERTA" : "ESPERANDO"
+            }}
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          <!-- Candidatos Dinámicos -->
           <div
             *ngFor="let c of candidatosPersoneria"
             (click)="votar(c)"
-            class="bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-primary transition-all cursor-pointer group relative"
+            class="group relative bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl hover:border-inst-red transition-all duration-500 cursor-pointer transform hover:-translate-y-2"
           >
             <div
-              class="absolute top-3 right-3 bg-primary text-white font-bold h-10 w-10 flex items-center justify-center rounded-full text-xl z-20 shadow-lg border-2 border-white dark:border-slate-800"
+              class="h-16 bg-inst-red/5 group-hover:bg-inst-red transition-colors duration-500"
+            ></div>
+            <div
+              class="absolute top-8 right-8 bg-inst-red text-white font-black h-12 w-12 flex items-center justify-center rounded-2xl text-2xl z-20 shadow-xl border-4 border-white dark:border-slate-800 group-hover:scale-110 transition-transform duration-500"
             >
               {{ c.numeroLista.toString().padStart(2, "0") }}
             </div>
-            <div
-              class="aspect-square bg-slate-100 dark:bg-slate-700 relative overflow-hidden"
-            >
-              <img
-                *ngIf="c.foto"
-                [src]="c.foto"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
+            <div class="relative mx-auto -mt-8 w-44 h-44">
               <div
-                *ngIf="!c.foto"
-                class="w-full h-full flex items-center justify-center text-slate-300"
+                class="w-full h-full rounded-full border-[6px] border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-700 overflow-hidden shadow-lg group-hover:border-inst-red/20 transition-colors"
               >
-                <span class="material-icons text-8xl">person</span>
-              </div>
-              <div
-                class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4"
-              >
-                <span class="text-white font-bold text-sm tracking-wide"
-                  >VOTAR POR ESTE CANDIDATO</span
+                <!-- Foto Principal -->
+                <img
+                  *ngIf="c.foto"
+                  [src]="c.foto"
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                />
+                <div
+                  *ngIf="!c.foto"
+                  class="w-full h-full flex items-center justify-center text-slate-300"
                 >
+                  <span class="material-icons-round text-7xl">person</span>
+                </div>
+              </div>
+
+              <!-- Logo de Campaña Flotante (Fuera del overflow-hidden para solapar el borde) -->
+              <div
+                *ngIf="c.logo"
+                class="absolute bottom-1 right-1 w-14 h-14 bg-white rounded-2xl p-1.5 shadow-xl border-2 border-slate-50 z-30 transform group-hover:rotate-6 group-hover:scale-110 transition-all duration-500 flex items-center justify-center"
+              >
+                <img [src]="c.logo" class="w-full h-full object-contain" />
               </div>
             </div>
-            <div class="p-5 text-center">
-              <h3 class="font-bold text-lg mb-1 leading-tight">
+            <div class="p-6 text-center">
+              <h3
+                class="font-black text-xl mb-1 leading-tight text-slate-800 dark:text-slate-100 uppercase tracking-tight"
+              >
                 {{ c.nombreCompleto }}
               </h3>
-              <p
-                class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider"
+              <div
+                class="inline-block px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-700/50 text-[10px] font-black text-slate-500 uppercase tracking-widest mt-2"
               >
-                Candidato #{{ c.numeroLista }}
-              </p>
+                Candidato № {{ c.numeroLista }}
+              </div>
             </div>
           </div>
 
-          <!-- Voto en Blanco (Siempre presente) -->
+          <!-- Blanco Personeria -->
           <div
             (click)="votarBlanco('Personería')"
-            class="bg-white dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-slate-400 transition-all cursor-pointer flex flex-col group"
+            class="group bg-white dark:bg-slate-800 border-3 border-dashed border-slate-300 rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl hover:border-slate-400 transition-all duration-500 cursor-pointer flex flex-col transform hover:-translate-y-2 relative"
           >
             <div
-              class="aspect-square flex items-center justify-center bg-slate-50 dark:bg-slate-700/50"
-            >
-              <div class="text-center p-6">
-                <span
-                  class="material-icons text-6xl text-slate-300 dark:text-slate-500 mb-2"
-                  >radio_button_unchecked</span
-                >
-                <p
-                  class="text-slate-400 dark:text-slate-500 font-bold text-sm uppercase"
-                >
-                  Seleccionar
-                </p>
-              </div>
-            </div>
+              class="h-16 bg-slate-50 group-hover:bg-slate-400/20 transition-colors duration-500"
+            ></div>
             <div
-              class="p-4 text-center bg-slate-50 dark:bg-slate-700/80 mt-auto border-t border-slate-100 dark:border-slate-700"
+              class="mx-auto -mt-8 w-44 h-44 rounded-full border-[6px] border-white dark:border-slate-800 bg-slate-50 flex items-center justify-center shadow-lg group-hover:bg-white transition-colors"
             >
-              <h3
-                class="font-black text-xl mb-1 uppercase tracking-tighter text-slate-700 dark:text-slate-300"
+              <span
+                class="material-icons-round text-7xl text-slate-300 group-hover:scale-110 transition-transform"
+                >radio_button_unchecked</span
               >
-                Voto en Blanco
+            </div>
+            <div class="p-6 text-center mt-auto">
+              <h3
+                class="font-black text-2xl mb-1 uppercase tracking-tighter text-slate-400"
+              >
+                Voto Blanco
               </h3>
               <p
-                class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest"
+                class="text-[10px] text-slate-400 font-black uppercase tracking-widest"
               >
                 Opción Institucional
               </p>
@@ -183,110 +189,164 @@
         </div>
       </section>
 
-      <!-- Sección Consejo -->
-      <section *ngIf="candidatosConsejo.length > 0">
-        <div class="flex items-center gap-4 mb-8">
+      <!-- Etapa 2: Contraloría (Color Verde) -->
+      <section *ngIf="etapaActual === 'contraloria'">
+        <div
+          class="flex items-center gap-4 mb-8 bg-inst-green/5 p-6 rounded-3xl border border-inst-green/10 relative overflow-hidden"
+        >
           <div
-            class="h-10 w-10 bg-slate-800 flex items-center justify-center rounded-lg text-white"
-          >
-            <span class="material-icons text-xl">groups</span>
-          </div>
+            class="absolute -right-8 -top-8 w-32 h-32 bg-inst-green/5 rounded-full blur-2xl"
+          ></div>
+          <div
+            class="h-14 w-14 bg-inst-green shadow-lg shadow-inst-green/30 flex items-center justify-center rounded-2xl text-white transform rotate-3"
+          ></div>
           <div>
-            <h2 class="text-xl font-display font-bold uppercase tracking-tight">
-              Consejo Estudiantil
+            <h2
+              class="text-2xl font-display font-black uppercase tracking-tight text-inst-green"
+            >
+              Contraloría Estudiantil
             </h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
-              Representante ante el consejo directivo.
+            <p class="text-sm font-medium text-slate-500 dark:text-slate-400">
+              Paso 2 de 2: Seleccione su candidato para la Contraloría.
             </p>
           </div>
+          <div
+            class="ml-auto bg-inst-green/10 text-inst-green px-4 py-1.5 rounded-full text-xs font-black border border-inst-green/20 flex items-center gap-2"
+          >
+            <span
+              class="w-2 h-2 rounded-full bg-inst-green animate-pulse"
+            ></span>
+            CARGO DISPONIBLE
+          </div>
         </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div
-            *ngFor="let c of candidatosConsejo"
+            *ngFor="let c of candidatosContraloria"
             (click)="votar(c)"
-            class="bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-primary transition-all cursor-pointer group relative"
+            class="group relative bg-white dark:bg-slate-800 border-2 border-slate-100 dark:border-slate-700 rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl hover:border-inst-green transition-all duration-500 cursor-pointer transform hover:-translate-y-2"
           >
             <div
-              class="absolute top-3 right-3 bg-slate-800 text-white font-bold h-10 w-10 flex items-center justify-center rounded-full text-xl z-20 shadow-lg border-2 border-white"
+              class="h-16 bg-inst-green/5 group-hover:bg-inst-green transition-colors duration-500"
+            ></div>
+            <div
+              class="absolute top-8 right-8 bg-inst-green text-white font-black h-12 w-12 flex items-center justify-center rounded-2xl text-2xl z-20 shadow-xl border-4 border-white dark:border-slate-800 group-hover:scale-110 transition-transform duration-500"
             >
               {{ c.numeroLista.toString().padStart(2, "0") }}
             </div>
-            <div
-              class="aspect-square bg-slate-100 dark:bg-slate-700 relative overflow-hidden"
-            >
-              <img
-                *ngIf="c.foto"
-                [src]="c.foto"
-                class="w-full h-full object-cover"
-              />
+            <div class="relative mx-auto -mt-8 w-44 h-44">
               <div
-                *ngIf="!c.foto"
-                class="w-full h-full flex items-center justify-center text-slate-300"
+                class="w-full h-full rounded-full border-[6px] border-white dark:border-slate-800 bg-slate-100 dark:bg-slate-700 overflow-hidden shadow-lg group-hover:border-inst-green/20 transition-colors"
               >
-                <span class="material-icons text-8xl">person</span>
+                <!-- Foto Principal -->
+                <img
+                  *ngIf="c.foto"
+                  [src]="c.foto"
+                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                />
+                <div
+                  *ngIf="!c.foto"
+                  class="w-full h-full flex items-center justify-center text-slate-300"
+                >
+                  <span class="material-icons-round text-7xl">person</span>
+                </div>
+              </div>
+
+              <!-- Logo de Campaña Flotante (Fuera del overflow-hidden para solapar el borde) -->
+              <div
+                *ngIf="c.logo"
+                class="absolute bottom-1 right-1 w-14 h-14 bg-white rounded-2xl p-1.5 shadow-xl border-2 border-slate-50 z-30 transform group-hover:-rotate-6 group-hover:scale-110 transition-all duration-500 flex items-center justify-center"
+              >
+                <img [src]="c.logo" class="w-full h-full object-contain" />
               </div>
             </div>
-            <div class="p-5 text-center">
-              <h3 class="font-bold text-lg mb-1 leading-tight">
+            <div class="p-6 text-center">
+              <h3
+                class="font-black text-xl mb-1 leading-tight text-slate-800 dark:text-slate-100 uppercase tracking-tight"
+              >
                 {{ c.nombreCompleto }}
               </h3>
-              <p
-                class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase"
+              <div
+                class="inline-block px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-700/50 text-[10px] font-black text-slate-500 uppercase tracking-widest mt-2"
               >
-                Lista #{{ c.numeroLista }}
-              </p>
+                Candidato № {{ c.numeroLista }}
+              </div>
             </div>
           </div>
 
-          <!-- Voto en Blanco Consejo -->
+          <!-- Blanco Contraloria -->
           <div
-            (click)="votarBlanco('Consejo')"
-            class="bg-white dark:bg-slate-800 border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:border-slate-400 transition-all cursor-pointer flex flex-col group"
+            (click)="votarBlanco('Contraloría')"
+            class="group bg-white dark:bg-slate-800 border-3 border-dashed border-slate-300 rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl hover:border-slate-400 transition-all duration-500 cursor-pointer flex flex-col transform hover:-translate-y-2 relative"
           >
             <div
-              class="aspect-square flex items-center justify-center bg-slate-50 dark:bg-slate-700/50"
-            >
-              <div class="text-center p-6">
-                <span
-                  class="material-icons text-6xl text-slate-300 dark:text-slate-500 mb-2"
-                  >radio_button_unchecked</span
-                >
-                <p
-                  class="text-slate-400 dark:text-slate-500 font-bold text-sm uppercase"
-                >
-                  Seleccionar
-                </p>
-              </div>
-            </div>
+              class="h-16 bg-slate-50 group-hover:bg-slate-400/20 transition-colors duration-500"
+            ></div>
             <div
-              class="p-4 text-center bg-slate-50 dark:bg-slate-700/80 mt-auto border-t border-slate-100 dark:border-slate-700"
+              class="mx-auto -mt-8 w-44 h-44 rounded-full border-[6px] border-white dark:border-slate-800 bg-slate-50 flex items-center justify-center shadow-lg group-hover:bg-white transition-colors"
             >
-              <h3
-                class="font-black text-xl mb-1 uppercase tracking-tighter text-slate-700 dark:text-slate-300"
+              <span
+                class="material-icons-round text-7xl text-slate-300 group-hover:scale-110 transition-transform"
+                >radio_button_unchecked</span
               >
-                En Blanco
+            </div>
+            <div class="p-6 text-center mt-auto">
+              <h3
+                class="font-black text-2xl mb-1 uppercase tracking-tighter text-slate-400"
+              >
+                Voto Blanco
               </h3>
               <p
-                class="text-[10px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest"
+                class="text-[10px] text-slate-400 font-black uppercase tracking-widest"
               >
                 Opción Institucional
               </p>
             </div>
           </div>
         </div>
+      </section>
+
+      <!-- Pantalla Finalización -->
+      <section
+        *ngIf="etapaActual === 'finalizado'"
+        class="flex flex-col items-center justify-center py-20 text-center animate-fade-in"
+      >
+        <div
+          class="w-32 h-32 bg-inst-blue/10 rounded-full flex items-center justify-center mb-6"
+        >
+          <span class="material-icons-round text-6xl text-inst-blue"
+            >celebration</span
+          >
+        </div>
+        <h2
+          class="text-4xl font-black uppercase tracking-tighter text-slate-800 dark:text-white mb-2"
+        >
+          ¡Gracias por tu Voto!
+        </h2>
+        <p class="text-slate-500 dark:text-slate-400 text-lg max-w-md">
+          Tu participación fortalece la democracia en nuestra institución.
+        </p>
+        <button
+          (click)="reiniciarVotacion()"
+          class="mt-10 px-8 py-4 bg-primary text-white rounded-2xl font-black shadow-xl shadow-primary/30 hover:scale-105 transition-transform"
+        >
+          SIGUIENTE ESTUDIANTE
+        </button>
       </section>
     </div>
 
-    <div class="mt-20 h-2 flex w-full rounded-full overflow-hidden opacity-40">
+    <div class="mt-20 h-2 flex w-full rounded-full overflow-hidden shadow-sm">
       <div class="flex-1 bg-white border-y border-slate-200"></div>
-      <div class="flex-1 bg-primary"></div>
-      <div class="flex-1 bg-amber-500"></div>
+      <div class="flex-1 bg-inst-red"></div>
+      <div class="flex-1 bg-inst-yellow"></div>
+      <div class="flex-1 bg-inst-blue"></div>
+      <div class="flex-1 bg-inst-green"></div>
     </div>
     <p
       class="text-center mt-6 text-xs text-slate-400 dark:text-slate-500 font-bold uppercase tracking-[0.2em]"
     >
-      © 2024 Institución Educativa Jesús María Aguirre Charry - Departamento de
-      Tecnología
+      © {{ anioActual }} Institución Educativa Jesús María Aguirre Charry -
+      Millennium-Soft
     </p>
   </main>
 </div>

@@ -24,9 +24,13 @@
         Imprimir Reporte
       </button>
       <button
-        class="flex items-center px-4 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors font-medium cursor-pointer"
+        (click)="generatePDF()"
+        class="flex items-center px-4 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors font-medium cursor-pointer shadow-sm group"
       >
-        <span class="material-icons text-sm mr-2">file_download</span>
+        <span
+          class="material-icons text-sm mr-2 group-hover:translate-y-0.5 transition-transform"
+          >file_download</span
+        >
         Descargar PDF
       </button>
     </div>
@@ -37,35 +41,39 @@
       class="bg-white dark:bg-slate-800 shadow-2xl rounded-none border border-slate-200 dark:border-slate-700 min-h-[11in] p-12 transition-colors duration-200"
     >
       <header
-        class="flex flex-col items-center text-center border-b-2 border-slate-100 dark:border-slate-700 pb-8 mb-8"
+        class="flex flex-col border-b-2 border-slate-100 dark:border-slate-700 pb-8 mb-8"
       >
-        <div class="flex justify-center mb-6">
-          <img
-            alt="Flag"
-            class="h-12 w-20 object-cover shadow-sm mr-4"
-            src="assets/img/bandera.png"
-          />
+        <div class="flex items-center mb-6">
           <img
             alt="Logo"
-            class="h-24 w-24 object-contain"
+            class="h-24 w-24 object-contain mr-6"
             src="assets/img/escudo.png"
           />
+          <img
+            alt="Flag"
+            class="h-10 w-16 object-cover shadow-sm border border-black"
+            src="assets/img/bandera.png"
+          />
         </div>
-        <h2
-          class="text-2xl font-bold text-slate-900 dark:text-white uppercase tracking-tight font-display"
-        >
-          Institución Educativa "Jesús María Aguirre Charry"
-        </h2>
-        <p
-          class="text-slate-600 dark:text-slate-400 font-medium mt-1 uppercase tracking-widest text-sm"
-        >
-          Elecciones Estudiantiles 2024
-        </p>
-        <div class="mt-4 px-4 py-1 bg-slate-100 dark:bg-slate-700 rounded-full">
-          <span
-            class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase"
-            >Acta Oficial de Resultados No. 001-2024</span
+        <div class="text-left">
+          <h2
+            class="text-2xl font-bold text-slate-900 dark:text-white uppercase tracking-tight font-display"
           >
+            Institución Educativa Jesús María Aguirre Charry
+          </h2>
+          <p
+            class="text-slate-600 dark:text-slate-400 font-medium mt-1 uppercase tracking-widest text-sm"
+          >
+            Elecciones Estudiantiles {{ anioActual }}
+          </p>
+          <div
+            class="mt-4 px-4 py-1 bg-slate-100 dark:bg-slate-700 rounded-full inline-block"
+          >
+            <span
+              class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase"
+              >Acta Oficial de Resultados No. 001-{{ anioActual }}</span
+            >
+          </div>
         </div>
       </header>
 
@@ -136,8 +144,9 @@
         </div>
       </section>
 
+      <!-- TABLA PERSONERÍA -->
       <section class="mb-12">
-        <div class="flex items-center mb-4 border-l-4 border-primary pl-4">
+        <div class="flex items-center mb-4 border-l-4 border-inst-red pl-4">
           <h3
             class="text-lg font-bold text-slate-900 dark:text-white uppercase tracking-wide font-display"
           >
@@ -185,27 +194,97 @@
                   >
                 </td>
                 <td
-                  class="px-6 py-4 whitespace-nowrap text-center text-sm text-slate-500"
+                  class="px-6 py-4 whitespace-nowrap text-center text-sm text-slate-500 font-bold"
                 >
-                  {{ c.numeroLista }}
+                  {{
+                    c.numeroLista === 0
+                      ? "N/A"
+                      : (c.numeroLista | number: "2.0-0")
+                  }}
                 </td>
                 <td
-                  class="px-6 py-4 whitespace-nowrap text-center text-sm text-slate-900 dark:text-white"
+                  class="px-6 py-4 whitespace-nowrap text-center text-sm text-slate-900 dark:text-white font-bold"
                 >
                   {{ c.votos }}
                 </td>
                 <td
-                  class="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-slate-900 dark:text-white"
+                  class="px-6 py-4 whitespace-nowrap text-right text-sm font-black text-inst-red"
                 >
                   {{ c.porcentaje | number: "1.1-1" }}%
                 </td>
               </tr>
-              <tr *ngIf="candidatosPersoneria.length === 0">
-                <td
-                  colspan="4"
-                  class="px-6 py-10 text-center text-slate-400 italic"
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TABLA CONTRALORÍA -->
+      <section class="mb-12">
+        <div class="flex items-center mb-4 border-l-4 border-inst-green pl-4">
+          <h3
+            class="text-lg font-bold text-slate-900 dark:text-white uppercase tracking-wide font-display"
+          >
+            Resultados Oficiales: Contraloría
+          </h3>
+        </div>
+        <div
+          class="overflow-hidden border border-slate-200 dark:border-slate-700 rounded-lg"
+        >
+          <table
+            class="min-w-full divide-y divide-slate-200 dark:divide-slate-700"
+          >
+            <thead class="bg-slate-50 dark:bg-slate-700">
+              <tr>
+                <th
+                  class="px-6 py-3 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase"
                 >
-                  No hay candidatos registrados
+                  Candidato / Opción
+                </th>
+                <th
+                  class="px-6 py-3 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase"
+                >
+                  Número
+                </th>
+                <th
+                  class="px-6 py-3 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase"
+                >
+                  Votos
+                </th>
+                <th
+                  class="px-6 py-3 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase"
+                >
+                  Porcentaje
+                </th>
+              </tr>
+            </thead>
+            <tbody
+              class="bg-white dark:bg-slate-800 divide-y divide-slate-200 dark:divide-slate-700 font-medium"
+            >
+              <tr *ngFor="let c of candidatosContraloria">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span
+                    class="text-sm font-bold text-slate-900 dark:text-white uppercase"
+                    >{{ c.nombreCompleto }}</span
+                  >
+                </td>
+                <td
+                  class="px-6 py-4 whitespace-nowrap text-center text-sm text-slate-500 font-bold"
+                >
+                  {{
+                    c.numeroLista === 0
+                      ? "N/A"
+                      : (c.numeroLista | number: "2.0-0")
+                  }}
+                </td>
+                <td
+                  class="px-6 py-4 whitespace-nowrap text-center text-sm text-slate-900 dark:text-white font-bold"
+                >
+                  {{ c.votos }}
+                </td>
+                <td
+                  class="px-6 py-4 whitespace-nowrap text-right text-sm font-black text-inst-green"
+                >
+                  {{ c.porcentaje | number: "1.1-1" }}%
                 </td>
               </tr>
             </tbody>

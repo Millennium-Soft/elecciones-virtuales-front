@@ -11,6 +11,13 @@ import Swal from 'sweetalert2';
 })
 export class CandidateDashboardComponent implements OnInit {
   candidatos: Candidato[] = [];
+  anioActual = new Date().getFullYear();
+
+  // Configuración del sistema
+  config = {
+    fechaCierre: '',
+    censoElectoral: 0,
+  };
 
   // Modelo del formulario
   formCandidato = {
@@ -18,9 +25,11 @@ export class CandidateDashboardComponent implements OnInit {
     cargo: '',
     numeroLista: null as number | null,
     foto: '',
+    logo: '',
   };
 
   imagePreview: string | null = null;
+  logoPreview: string | null = null;
 
   constructor(
     private dbService: LocalDbService,
@@ -75,13 +84,32 @@ export class CandidateDashboardComponent implements OnInit {
     this.dbService.getCandidatos$().subscribe((data) => {
       this.candidatos = data;
     });
+
+    this.dbService.getConfig$().subscribe((cfg) => {
+      if (cfg) {
+        this.config.fechaCierre = cfg.fechaCierre;
+        this.config.censoElectoral = cfg.censoElectoral;
+      }
+    });
+  }
+
+  actualizarParametros() {
+    this.dbService.actualizarConfig({
+      fechaCierre: this.config.fechaCierre,
+      censoElectoral: this.config.censoElectoral,
+    });
+    Swal.fire(
+      '¡Actualizado!',
+      'Los parámetros del sistema han sido guardados.',
+      'success',
+    );
   }
 
   toggleDarkMode() {
     document.documentElement.classList.toggle('dark');
   }
 
-  onFileSelected(event: any) {
+  onFileSelected(event: any, type: 'foto' | 'logo') {
     const file = event.target.files[0];
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
@@ -91,8 +119,13 @@ export class CandidateDashboardComponent implements OnInit {
 
       const reader = new FileReader();
       reader.onload = () => {
-        this.imagePreview = reader.result as string;
-        this.formCandidato.foto = reader.result as string;
+        if (type === 'foto') {
+          this.imagePreview = reader.result as string;
+          this.formCandidato.foto = reader.result as string;
+        } else {
+          this.logoPreview = reader.result as string;
+          this.formCandidato.logo = reader.result as string;
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -132,6 +165,7 @@ export class CandidateDashboardComponent implements OnInit {
       cargo: this.formCandidato.cargo,
       numeroLista: this.formCandidato.numeroLista,
       foto: this.formCandidato.foto,
+      logo: this.formCandidato.logo,
     });
 
     Swal.fire('¡Éxito!', 'Candidato registrado correctamente', 'success');
@@ -144,8 +178,10 @@ export class CandidateDashboardComponent implements OnInit {
       cargo: '',
       numeroLista: null,
       foto: '',
+      logo: '',
     };
     this.imagePreview = null;
+    this.logoPreview = null;
   }
 
   eliminarCandidato(candidato: Candidato) {

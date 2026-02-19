@@ -11,6 +11,7 @@ export interface Candidato {
   cargo: string;
   numeroLista: number;
   foto?: string; // Base64 o ruta local
+  logo?: string; // Base64 o ruta del logo de campaña
   creadoEn: string;
 }
 
@@ -22,6 +23,13 @@ export interface Voto {
   fecha: string;
 }
 
+export interface Config {
+  $loki?: number;
+  id: string; // 'global_config'
+  fechaCierre: string; // ISO string o formato fecha
+  censoElectoral: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -29,8 +37,11 @@ export class LocalDbService {
   private db: any;
   private candidatosColeccion: any;
   private votosColeccion: any;
+  private configColeccion: any;
+
   private candidatos$ = new BehaviorSubject<Candidato[]>([]);
   private votos$ = new BehaviorSubject<Voto[]>([]);
+  private config$ = new BehaviorSubject<Config | null>(null);
 
   /** Ruta del archivo de base de datos en el sistema de archivos */
   private dbPath: string;
@@ -99,8 +110,23 @@ export class LocalDbService {
       });
     }
 
+    // Colección de Configuración
+    this.configColeccion = this.db.getCollection('config');
+    if (!this.configColeccion) {
+      this.configColeccion = this.db.addCollection('config', {
+        indices: ['id'],
+      });
+      // Insertar config por defecto si no existe
+      this.configColeccion.insert({
+        id: 'global_config',
+        fechaCierre: '2026-03-12',
+        censoElectoral: 1200,
+      });
+    }
+
     this.emitirCandidatos();
     this.emitirVotos();
+    this.emitirConfig();
   }
 
   /** Emite el estado actual de los candidatos */
@@ -119,6 +145,14 @@ export class LocalDbService {
     }
   }
 
+  /** Emite el estado actual de la configuración */
+  private emitirConfig(): void {
+    if (this.configColeccion) {
+      const config = this.configColeccion.findOne({ id: 'global_config' });
+      this.config$.next(config ? { ...config } : null);
+    }
+  }
+
   /**
    * Observable reactivo con todos los candidatos.
    */
@@ -131,6 +165,13 @@ export class LocalDbService {
    */
   getVotos$(): Observable<Voto[]> {
     return this.votos$.asObservable();
+  }
+
+  /**
+   * Observable reactivo con la configuración.
+   */
+  getConfig$(): Observable<Config | null> {
+    return this.config$.asObservable();
   }
 
   /**
@@ -169,6 +210,21 @@ export class LocalDbService {
     this.votosColeccion.insert(nuevoVoto);
     this.db.saveDatabase();
     this.emitirVotos();
+  }
+
+  /**
+   * Actualiza la configuración global.
+   */
+  actualizarConfig(data: Partial<Omit<Config, 'id' | '$loki'>>): void {
+    if (!this.configColeccion) return;
+
+    const config = this.configColeccion.findOne({ id: 'global_config' });
+    if (config) {
+      Object.assign(config, data);
+      this.configColeccion.update(config);
+      this.db.saveDatabase();
+      this.emitirConfig();
+    }
   }
 
   /**

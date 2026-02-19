@@ -11,6 +11,7 @@ import Swal from 'sweetalert2';
 export class LoginComponent {
   usuario = '';
   clave = '';
+  anioActual = new Date().getFullYear();
 
   constructor(
     private authService: AuthService,

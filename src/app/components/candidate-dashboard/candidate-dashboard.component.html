@@ -3,7 +3,7 @@
 >
   <!-- Sidebar -->
   <aside
-    class="w-64 bg-slate-800 text-white flex-shrink-0 flex flex-col hidden lg:flex"
+    class="w-64 bg-slate-900 text-white flex-shrink-0 flex flex-col hidden lg:flex border-r border-slate-800"
   >
     <div class="p-6 flex items-center gap-3">
       <img
@@ -12,7 +12,7 @@
         src="assets/img/escudo.png"
       />
       <span class="font-bold text-sm leading-tight uppercase"
-        >I.E. Jesús María <br />Aguirre Charry</span
+        >Institución Educativa Jesús María <br />Aguirre Charry</span
       >
     </div>
     <nav class="flex-1 px-4 mt-4">
@@ -125,7 +125,7 @@
           <div class="h-1 bg-primary w-24 rounded-full ml-auto"></div>
           <span
             class="text-xs font-bold text-slate-400 uppercase tracking-widest"
-            >Proceso Electoral 2024</span
+            >Proceso Electoral {{ anioActual }}</span
           >
         </div>
       </div>
@@ -146,19 +146,22 @@
             </h2>
             <ul class="space-y-4 text-sm text-slate-600 dark:text-slate-400">
               <li class="flex gap-3">
-                <span class="material-icons-round text-green-500 text-sm mt-0.5"
+                <span
+                  class="material-icons-round text-inst-green text-sm mt-0.5"
                   >check_circle</span
                 >
                 El candidato debe pertenecer al último grado para la Personería.
               </li>
               <li class="flex gap-3">
-                <span class="material-icons-round text-green-500 text-sm mt-0.5"
+                <span
+                  class="material-icons-round text-inst-green text-sm mt-0.5"
                   >check_circle</span
                 >
                 La foto debe ser en fondo blanco y formato JPG o PNG.
               </li>
               <li class="flex gap-3">
-                <span class="material-icons-round text-green-500 text-sm mt-0.5"
+                <span
+                  class="material-icons-round text-inst-green text-sm mt-0.5"
                   >check_circle</span
                 >
                 El número de lista debe ser único por categoría.
@@ -178,10 +181,17 @@
                   class="p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-700 flex items-center justify-between group"
                 >
                   <div class="flex items-center gap-3">
-                    <img
-                      [src]="c.foto || 'assets/img/avatar.png'"
-                      class="w-10 h-10 rounded-full object-cover bg-slate-100"
-                    />
+                    <div class="relative">
+                      <img
+                        [src]="c.foto || 'assets/img/avatar.png'"
+                        class="w-10 h-10 rounded-full object-cover bg-slate-100 border border-slate-200"
+                      />
+                      <img
+                        *ngIf="c.logo"
+                        [src]="c.logo"
+                        class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full object-contain bg-white border border-slate-200 shadow-sm"
+                      />
+                    </div>
                     <div class="overflow-hidden">
                       <p class="text-xs font-bold truncate leading-tight">
                         {{ c.nombreCompleto }}
@@ -267,51 +277,92 @@
                 </div>
               </div>
 
-              <div>
-                <label
-                  class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2"
-                  >Fotografía del Candidato</label
-                >
-                <div
-                  class="drag-area border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-8 text-center transition-all hover:border-primary/50 group relative cursor-pointer"
-                  (click)="fileInput.click()"
-                >
-                  <div class="flex flex-col items-center" *ngIf="!imagePreview">
-                    <span
-                      class="material-icons-round text-5xl text-slate-400 dark:text-slate-500 mb-2 group-hover:scale-110 transition-transform duration-300"
-                      >cloud_upload</span
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Foto de Candidato -->
+                <div>
+                  <label
+                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 text-center"
+                    >Fotografía del Candidato</label
+                  >
+                  <div
+                    class="drag-area border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center transition-all hover:border-inst-red/50 group relative cursor-pointer h-48 flex items-center justify-center bg-slate-50 dark:bg-slate-900/50"
+                    (click)="fileInputFoto.click()"
+                  >
+                    <div
+                      class="flex flex-col items-center"
+                      *ngIf="!imagePreview"
                     >
-                    <p
-                      class="text-base font-medium text-slate-700 dark:text-slate-300 mb-1"
-                    >
-                      Haz clic para buscar en tus archivos
-                    </p>
-                    <p
-                      class="mt-4 text-[11px] text-slate-400 uppercase tracking-widest font-bold"
-                    >
-                      Máximo 2MB • JPG, PNG
-                    </p>
-                  </div>
+                      <span
+                        class="material-icons-round text-4xl text-slate-400 dark:text-slate-500 mb-2 group-hover:scale-110 transition-transform duration-300"
+                        >person_add</span
+                      >
+                      <p
+                        class="text-[11px] font-bold text-slate-500 uppercase tracking-widest"
+                      >
+                        Subir Foto
+                      </p>
+                    </div>
 
-                  <div *ngIf="imagePreview" class="flex flex-col items-center">
-                    <img
-                      [src]="imagePreview"
-                      class="w-32 h-32 rounded-full object-cover border-4 border-white shadow-xl mb-2"
+                    <div
+                      *ngIf="imagePreview"
+                      class="flex flex-col items-center"
+                    >
+                      <img
+                        [src]="imagePreview"
+                        class="w-28 h-28 rounded-full object-cover border-4 border-white shadow-lg"
+                      />
+                    </div>
+
+                    <input
+                      #fileInputFoto
+                      hidden
+                      type="file"
+                      (change)="onFileSelected($event, 'foto')"
+                      accept="image/*"
                     />
-                    <p
-                      class="text-xs text-primary font-bold uppercase cursor-pointer"
-                    >
-                      Cambiar Imagen
-                    </p>
                   </div>
+                </div>
 
-                  <input
-                    #fileInput
-                    hidden
-                    type="file"
-                    (change)="onFileSelected($event)"
-                    accept="image/*"
-                  />
+                <!-- Logo de Campaña -->
+                <div>
+                  <label
+                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2 text-center"
+                    >Logo de Campaña</label
+                  >
+                  <div
+                    class="drag-area border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-6 text-center transition-all hover:border-inst-blue/50 group relative cursor-pointer h-48 flex items-center justify-center bg-slate-50 dark:bg-slate-900/50"
+                    (click)="fileInputLogo.click()"
+                  >
+                    <div
+                      class="flex flex-col items-center"
+                      *ngIf="!logoPreview"
+                    >
+                      <span
+                        class="material-icons-round text-4xl text-slate-400 dark:text-slate-500 mb-2 group-hover:scale-110 transition-transform duration-300"
+                        >auto_awesome</span
+                      >
+                      <p
+                        class="text-[11px] font-bold text-slate-500 uppercase tracking-widest"
+                      >
+                        Subir Logo
+                      </p>
+                    </div>
+
+                    <div *ngIf="logoPreview" class="flex flex-col items-center">
+                      <img
+                        [src]="logoPreview"
+                        class="w-28 h-28 rounded-lg object-contain border-4 border-white shadow-lg bg-white"
+                      />
+                    </div>
+
+                    <input
+                      #fileInputLogo
+                      hidden
+                      type="file"
+                      (change)="onFileSelected($event, 'logo')"
+                      accept="image/*"
+                    />
+                  </div>
                 </div>
               </div>
 
@@ -344,13 +395,57 @@
         </div>
       </div>
 
+      <!-- Parámetros del Sistema -->
+      <div
+        class="bg-white dark:bg-slate-800 mt-3 p-8 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 mb-8"
+      >
+        <h2 class="text-lg font-bold mb-6 flex items-center gap-2">
+          <span class="material-icons-round text-primary">settings</span>
+          Parámetros del Proceso
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+          <div>
+            <label
+              class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1"
+              >Fecha de Cierre (Manual)</label
+            >
+            <input
+              [(ngModel)]="config.fechaCierre"
+              class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm font-medium"
+              placeholder="Ej: 12 Mar"
+              type="text"
+            />
+          </div>
+          <div>
+            <label
+              class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 px-1"
+              >Censo Electoral (Habilitados)</label
+            >
+            <input
+              [(ngModel)]="config.censoElectoral"
+              class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm font-medium"
+              type="number"
+            />
+          </div>
+          <div>
+            <button
+              (click)="actualizarParametros()"
+              class="w-full bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl transition-all flex items-center justify-center gap-2 text-sm"
+            >
+              <span class="material-icons-round text-sm">save</span>
+              GUARDAR CAMBIOS
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Stats rápidas -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
         <div
           class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center gap-4"
         >
           <div
-            class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center"
+            class="w-12 h-12 rounded-full bg-inst-blue/10 text-inst-blue flex items-center justify-center"
           >
             <span class="material-icons-round">groups</span>
           </div>
@@ -367,7 +462,7 @@
           class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center gap-4"
         >
           <div
-            class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 flex items-center justify-center"
+            class="w-12 h-12 rounded-full bg-inst-yellow/10 text-inst-yellow flex items-center justify-center"
           >
             <span class="material-icons-round">schedule</span>
           </div>
@@ -377,14 +472,14 @@
             >
               Cierre Registro
             </p>
-            <p class="text-2xl font-bold">12 Mar</p>
+            <p class="text-2xl font-bold">{{ config.fechaCierre }}</p>
           </div>
         </div>
         <div
           class="bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center gap-4"
         >
           <div
-            class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 text-green-600 flex items-center justify-center"
+            class="w-12 h-12 rounded-full bg-inst-green/10 text-inst-green flex items-center justify-center"
           >
             <span class="material-icons-round">verified</span>
           </div>
@@ -392,9 +487,11 @@
             <p
               class="text-xs font-bold text-slate-400 uppercase tracking-wider"
             >
-              Base de Datos
+              Censo (Carga)
             </p>
-            <p class="text-2xl font-bold text-green-500">Local OK</p>
+            <p class="text-2xl font-bold text-inst-green">
+              {{ config.censoElectoral }}
+            </p>
           </div>
         </div>
       </div>
@@ -404,8 +501,8 @@
       class="mt-16 text-center text-slate-400 dark:text-slate-500 text-sm"
     >
       <p>
-        © 2024 Plataforma Electoral Institucional • Institución Educativa Jesús
-        María Aguirre Charry
+        © {{ anioActual }} Plataforma Electoral Institucional • Institución
+        Educativa Jesús María Aguirre Charry - Millennium-Soft
       </p>
       <div class="flex justify-center gap-4 mt-2">
         <img

@@ -7,10 +7,12 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'm-dark': '#192A40',
-        'm-blue': '#1C618C',
-        'm-light': '#F2F2F2',
-        primary: "#D91E1E", // Mantener el rojo del logo de Stitch
+        'inst-red': '#D91E1E',
+        'inst-yellow': '#FFD600',
+        'inst-blue': '#1C618C',
+        'inst-green': '#00843D',
+        'm-dark': '#0F172A',
+        primary: "#D91E1E", 
       },
       fontFamily: {
         display: ["Outfit", "Inter", "sans-serif"],

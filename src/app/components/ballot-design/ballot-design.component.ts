@@ -9,13 +9,21 @@ import Swal from 'sweetalert2';
 })
 export class BallotDesignComponent implements OnInit {
   candidatosPersoneria: Candidato[] = [];
+  candidatosContraloria: Candidato[] = [];
   candidatosConsejo: Candidato[] = [];
+  anioActual = new Date().getFullYear();
+
+  // Gestión de etapas de votación
+  etapaActual: 'personeria' | 'contraloria' | 'finalizado' = 'personeria';
 
   constructor(private dbService: LocalDbService) {}
 
   ngOnInit(): void {
     this.dbService.getCandidatos$().subscribe((data) => {
       this.candidatosPersoneria = data.filter((c) => c.cargo === 'Personería');
+      this.candidatosContraloria = data.filter(
+        (c) => c.cargo === 'Contraloría',
+      );
       this.candidatosConsejo = data.filter((c) => c.cargo === 'Consejo');
     });
   }
@@ -36,14 +44,7 @@ export class BallotDesignComponent implements OnInit {
       cancelButtonText: 'Cancelar',
     }).then((result) => {
       if (result.isConfirmed) {
-        this.dbService.registrarVoto(candidato.cargo, candidato.id!);
-        Swal.fire({
-          title: '¡Voto Registrado!',
-          text: 'Tu voto ha sido procesado correctamente.',
-          icon: 'success',
-          timer: 2000,
-          showConfirmButton: false,
-        });
+        this.registrarYProgresar(candidato.cargo, candidato.id!);
       }
     });
   }
@@ -60,15 +61,38 @@ export class BallotDesignComponent implements OnInit {
       cancelButtonText: 'Cerrar',
     }).then((result) => {
       if (result.isConfirmed) {
-        this.dbService.registrarVoto(cargo, 'blanco');
-        Swal.fire({
-          title: '¡Voto Registrado!',
-          text: 'Has votado en blanco.',
-          icon: 'success',
-          timer: 2000,
-          showConfirmButton: false,
-        });
+        this.registrarYProgresar(cargo, 'blanco');
       }
     });
+  }
+
+  private registrarYProgresar(cargo: string, candidatoId: string) {
+    this.dbService.registrarVoto(cargo, candidatoId);
+
+    if (this.etapaActual === 'personeria') {
+      this.etapaActual = 'contraloria';
+      Swal.fire({
+        title: '¡Voto Recibido!',
+        text: 'Ahora procede a votar por Contraloría.',
+        icon: 'success',
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    } else if (this.etapaActual === 'contraloria') {
+      this.etapaActual = 'finalizado';
+      Swal.fire({
+        title: '¡Votación Finalizada!',
+        text: 'Muchas gracias por participar en la jornada electoral.',
+        icon: 'success',
+        confirmButtonText: 'Finalizar',
+        confirmButtonColor: '#1C618C',
+      }).then(() => {
+        this.reiniciarVotacion();
+      });
+    }
+  }
+
+  reiniciarVotacion() {
+    this.etapaActual = 'personeria';
   }
 }
