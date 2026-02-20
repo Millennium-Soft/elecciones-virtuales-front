@@ -242,6 +242,21 @@ export class LocalDbService {
   }
 
   /**
+   * Actualiza la información de un candidato.
+   */
+  actualizarCandidato(candidato: Candidato): void {
+    if (!this.candidatosColeccion || !candidato.$loki) return;
+
+    const registro = this.candidatosColeccion.get(candidato.$loki);
+    if (registro) {
+      Object.assign(registro, candidato);
+      this.candidatosColeccion.update(registro);
+      this.db.saveDatabase();
+      this.emitirCandidatos();
+    }
+  }
+
+  /**
    * Elimina todos los votos registrados.
    */
   limpiarVotos(): void {

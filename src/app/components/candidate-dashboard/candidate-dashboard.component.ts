@@ -31,6 +31,10 @@ export class CandidateDashboardComponent implements OnInit {
   imagePreview: string | null = null;
   logoPreview: string | null = null;
 
+  // Estado de edición
+  modoEdicion = false;
+  candidatoEditandoId: number | null = null;
+
   constructor(
     private dbService: LocalDbService,
     private authService: AuthService,
@@ -145,11 +149,12 @@ export class CandidateDashboardComponent implements OnInit {
       return;
     }
 
-    // Verificar si el número de lista ya existe en ese cargo
+    // Verificar si el número de lista ya existe en ese cargo (excluyendo al que estamos editando)
     const existe = this.candidatos.find(
       (c) =>
         c.cargo === this.formCandidato.cargo &&
-        c.numeroLista === this.formCandidato.numeroLista,
+        c.numeroLista === this.formCandidato.numeroLista &&
+        c.$loki !== this.candidatoEditandoId,
     );
     if (existe) {
       Swal.fire(
@@ -160,15 +165,49 @@ export class CandidateDashboardComponent implements OnInit {
       return;
     }
 
-    this.dbService.agregarCandidato({
-      nombreCompleto: this.formCandidato.nombreCompleto,
-      cargo: this.formCandidato.cargo,
-      numeroLista: this.formCandidato.numeroLista,
-      foto: this.formCandidato.foto,
-      logo: this.formCandidato.logo,
-    });
+    if (this.modoEdicion && this.candidatoEditandoId) {
+      this.dbService.actualizarCandidato({
+        $loki: this.candidatoEditandoId,
+        nombreCompleto: this.formCandidato.nombreCompleto,
+        cargo: this.formCandidato.cargo,
+        numeroLista: this.formCandidato.numeroLista as number,
+        foto: this.formCandidato.foto,
+        logo: this.formCandidato.logo,
+        creadoEn: new Date().toISOString(), // O mantener la original si fuera necesario
+      });
+      Swal.fire('¡Éxito!', 'Candidato actualizado correctamente', 'success');
+    } else {
+      this.dbService.agregarCandidato({
+        nombreCompleto: this.formCandidato.nombreCompleto,
+        cargo: this.formCandidato.cargo,
+        numeroLista: this.formCandidato.numeroLista as number,
+        foto: this.formCandidato.foto,
+        logo: this.formCandidato.logo,
+      });
+      Swal.fire('¡Éxito!', 'Candidato registrado correctamente', 'success');
+    }
 
-    Swal.fire('¡Éxito!', 'Candidato registrado correctamente', 'success');
+    this.resetForm();
+  }
+
+  prepararEdicion(candidato: Candidato) {
+    this.modoEdicion = true;
+    this.candidatoEditandoId = candidato.$loki || null;
+    this.formCandidato = {
+      nombreCompleto: candidato.nombreCompleto,
+      cargo: candidato.cargo,
+      numeroLista: candidato.numeroLista,
+      foto: candidato.foto || '',
+      logo: candidato.logo || '',
+    };
+    this.imagePreview = candidato.foto || null;
+    this.logoPreview = candidato.logo || null;
+
+    // Scroll al formulario (opcional)
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  cancelarEdicion() {
     this.resetForm();
   }
 
@@ -182,6 +221,8 @@ export class CandidateDashboardComponent implements OnInit {
     };
     this.imagePreview = null;
     this.logoPreview = null;
+    this.modoEdicion = false;
+    this.candidatoEditandoId = null;
   }
 
   eliminarCandidato(candidato: Candidato) {
