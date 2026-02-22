@@ -9,7 +9,7 @@ function createWindow() {
     height: 800,
     minWidth: 900,
     minHeight: 600,
-    icon: path.join(__dirname, '../dist/plantilla-front/favicon.ico'),
+    icon: path.join(__dirname, '../dist/elecciones-virtuales/favicon.ico'),
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false,
